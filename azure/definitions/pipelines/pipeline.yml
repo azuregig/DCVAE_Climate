@@ -1,0 +1,25 @@
+$schema: https://azuremlschemas.azureedge.net/latest/pipelineJob.schema.json
+type: pipeline
+display_name: get_data_test
+# pipeline parameters. Set at pipeline execution time with the --set flag
+inputs:
+  cds_api_key: override-this
+jobs:
+  get_data_job:
+    type: command
+    component: file:../components/get_data/definition.yml 
+    inputs:
+      cds_api_key: ${{parent.inputs.cds_api_key}}
+      start_year: 2020
+      end_year: 2020
+    outputs:
+      storage_folder: 
+        path: azureml://datastores/ai4lake_bronze/paths/cds 
+    compute: azureml:cpu-cluster
+  
+  load_data_job:
+    type: command
+    component: file:../components/load_data/definition.yml
+    inputs:
+      data_folder: ${{parent.jobs.get_data_job.outputs.storage_folder}} 
+    compute: azureml:cpu-cluster

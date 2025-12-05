@@ -6,6 +6,14 @@ import iris.util
 import iris.coord_systems
 import numpy as np
 
+## >> azureml edit
+import argparse
+parser = argparse.ArgumentParser()
+parser.add_argument('--data_dir', type=str, help='mounted input directory')
+args, _ = parser.parse_known_args()
+datadir = args.data_dir
+## >> end azureml edit
+
 # Don't really understand this, but it gets rid of the error messages.
 iris.FUTURE.datum_support = True
 
@@ -31,7 +39,7 @@ def load(
     if year is None or month is None:
         raise Exception("Year and month must be specified")
     fname = "%s/ERA5/monthly/reanalysis/%04d/%s.nc" % (
-        os.getenv("SCRATCH"),
+        datadir, #edit
         year,
         variable,
     )
@@ -51,3 +59,21 @@ def load(
     return varC
 
 
+if __name__=='__main__':
+    print("Testing ERA5_monthly.py")
+    print("Loading precip data for 2020, March")
+    precip = load("total_precipitation", year=2020, month=3)
+    print(precip)
+    print("Loading precip data for 2020, March, with constraint")
+    precip = load("total_precipitation", year=2020, month=3, constraint=iris.Constraint(latitude=lambda cell: 50 < cell < 60))
+    print(precip)
+    print("Loading precip data for 2020, March, with grid")
+    precip = load("total_precipitation", year=2020, month=3, grid=iris.load_cube("%s/ERA5/monthly/reanalysis/2020/2m_temperature.nc" % datadir))
+    print(precip)
+    print("Loading precip data for 2020, March, with constraint and grid")
+    precip = load("total_precipitation", year=2020, month=3, constraint=iris.Constraint(latitude=lambda cell: 50 < cell < 60), grid=iris.load_cube("%s/ERA5/monthly/reanalysis/2020/2m_temperature.nc" % datadir))
+    print(precip)
+    print("Loading precip data for 2020, March, with constraint and grid")
+    precip = load("land_mask")
+    print(precip)
+    print("All tests passed")

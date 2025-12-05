@@ -1,0 +1,5 @@
+$schema: https://azuremlschemas.azureedge.net/latest/environment.schema.json
+name: DCVAE-Climate
+image: mcr.microsoft.com/azureml/openmpi4.1.0-ubuntu20.04
+conda_file: ./DCVAE-Climate.yml
+description: Original environment for DCVAE-Climate

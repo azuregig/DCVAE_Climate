@@ -1,0 +1,12 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+experiment_name: environment-check
+description: also check the conda environment
+code: check_env_src/
+command: bash ./checks.sh
+environment: 
+  image: mcr.microsoft.com/azureml/openmpi4.1.0-ubuntu20.04
+  conda_file: ./conda.yml
+#  build: 
+#    path: ../environments/get_data_cds_env/docker_context
+#    dockerfile_path: Dockerfile
+compute: azureml:cpu-cluster

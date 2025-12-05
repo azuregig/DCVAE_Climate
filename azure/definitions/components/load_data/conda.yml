@@ -1,0 +1,11 @@
+name: DCVAE-Climate-get_data
+channels:
+  - conda-forge
+dependencies:
+  # Basics
+  - python=3.9 # Later versions don't work with Tensorflow 2.9.1
+  - iris=3.8
+  - numpy
+  - pip
+  - pip:
+      - azureml-mlflow

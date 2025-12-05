@@ -1,0 +1,60 @@
+# run with az ml job create -f path/to/this/file.yml --set inputs.cds_api_key=your_key
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+
+name: get_data
+display_name: Get Data from CDS
+version: 1
+description: |
+  # About
+  Get data from the Copernicus Climate Data Store (CDS) for a given period.
+  The data is stored in the folder on the AzureML datastore specified in outputs.storage_folder. 
+
+  # Usage
+  To use this component, you need to have a CDS API key.
+  You can get one by registering at https://cds.climate.copernicus.eu/api-how-to.
+
+  Ensure that the pipline calling this component has an input parameter called cds_api_key with a dummy value that is passed to this component. 
+
+  Override it at execution time with
+  ```
+  az ml job create -f path/to/pipeline.yml --set inputs.cds_api_key=your_key
+  ```
+
+code: ../../../../get_data
+
+# Note: could update this to a published environment:
+# environment: azureml:environment_name:version
+environment: 
+  build: 
+    path: ../../environments/get_data_cds_env/docker_context
+    dockerfile_path: Dockerfile
+
+inputs:
+  cds_api_key:
+    type: string
+    default: ""
+    description: "API key for CDS API"
+  start_year:
+    type: integer
+    default: 2020
+    description: "Start year for data to download"
+  end_year:
+    type: integer
+    default: 2020
+    description: "End year for data to download"
+
+outputs:
+  storage_folder:
+    type: uri_folder
+    mode: rw_mount
+
+command: |
+
+  echo "url: https://cds.climate.copernicus.eu/api/v2" >> ~/.cdsapirc
+  echo "key: ${{inputs.cds_api_key}}" >> ~/.cdsapirc >> ~/.cdsapirc
+
+  (cd land_mask && python ./get_land_mask_from_ERA5_land.py --storage_location ${{outputs.storage_folder}})
+  (cd ERA5 && python ./get_data_for_period_ERA5.py --startyear ${{inputs.start_year}} --endyear ${{inputs.end_year}} --output_dir ${{outputs.storage_folder}} | parallel -j 1)
+
+#(cd land_mask && python ./get_land_mask_from_ERA5_land.py)

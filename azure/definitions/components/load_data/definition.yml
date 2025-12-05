@@ -1,0 +1,23 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+
+name: load_data
+display_name: load data from lake
+version: 1
+
+code: ../../../../get_data/ERA5
+
+environment: 
+  image: continuumio/miniconda3:latest
+  conda_file: ./conda.yml
+
+inputs:
+  data_folder:
+    type: uri_folder
+    mode: ro_mount
+
+command: |
+  python ./ERA5_monthly.py --data_dir ${{inputs.data_folder}} 
+
+
+#(cd land_mask && python ./get_land_mask_from_ERA5_land.py)

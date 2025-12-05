@@ -6,6 +6,8 @@
 import os
 import cdsapi
 import argparse
+# optional for logging to run:
+import mlflow
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--variable", help="Variable name", type=str, required=True)
@@ -36,3 +38,6 @@ c.retrieve(
     ctrlB,
     "%s/%s.nc" % (args.opdir, args.variable),
 )
+
+#optional progress logging
+mlflow.log_metric("year", args.year)
